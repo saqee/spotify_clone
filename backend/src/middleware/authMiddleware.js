@@ -1,0 +1,20 @@
+import { clerkClient, getAuth } from "@clerk/express"
+
+export const protectRoute = async (req, res, next) => {
+  if (!req.auth.userId) {
+    return res.status(200).json({ message: "UnAuthorized" })
+  }
+  next()
+}
+export const requireAdmin = async (req, res, next) => {
+  try {
+    const currentUser = await clerkClient.users.getUser(req.auth.userId)
+    const isAdmin =
+      process.env.ADMIN_EMAIL === currentUser.emailAddresses[0]?.emailAddress
+
+    if (!isAdmin) {
+      return res.status(403).json({ message: "Forbidden" })
+    }
+    next()
+  } catch (error) {}
+}
